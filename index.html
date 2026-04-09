@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Singularity: Ascension</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+ 
+  <!-- ═══════════════════════════════════════════
+       LOADING SCREEN
+  ═══════════════════════════════════════════ -->
+  <div id="loading-screen">
+    <div class="loading-bg-grid"></div>
+    <div class="loading-content">
+      <div class="loading-logo">
+        <div class="logo-ring outer"></div>
+        <div class="logo-ring middle"></div>
+        <div class="logo-ring inner"></div>
+        <div class="logo-core"></div>
+      </div>
+      <h1 class="loading-title">SINGULARITY</h1>
+      <p class="loading-subtitle">A S C E N S I O N</p>
+      <div class="loading-bar-container">
+        <div class="loading-bar-track">
+          <div class="loading-bar-fill" id="loading-bar"></div>
+          <div class="loading-bar-glow"></div>
+        </div>
+        <span class="loading-percent" id="loading-percent">0%</span>
+      </div>
+      <p class="loading-status" id="loading-status">Initializing entropy matrix...</p>
+    </div>
+    <div class="loading-particles" id="loading-particles"></div>
+  </div>
+ 
+  <!-- ═══════════════════════════════════════════
+       MAIN APP
+  ═══════════════════════════════════════════ -->
+  <div id="app" class="hidden">
+ 
+    <!-- HEADER -->
+    <header id="header">
+      <div class="header-left">
+        <div class="header-logo">
+          <div class="hlogo-ring"></div>
+          <div class="hlogo-core"></div>
+        </div>
+        <div class="header-title-group">
+          <h1 class="header-title">SINGULARITY</h1>
+          <span class="header-sub">ASCENSION PROTOCOL</span>
+        </div>
+      </div>
+ 
+      <div class="header-center">
+        <!-- Mode Toggle -->
+        <div class="mode-toggle" id="mode-toggle">
+          <button class="mode-btn active" id="btn-manual" onclick="switchMode('manual')">
+            <span class="mode-icon">◈</span> MANUAL
+          </button>
+          <div class="mode-divider"></div>
+          <button class="mode-btn" id="btn-optimal" onclick="switchMode('optimal')">
+            <span class="mode-icon">⬡</span> OPTIMAL
+          </button>
+          <div class="mode-slider" id="mode-slider"></div>
+        </div>
+      </div>
+ 
+      <div class="header-right">
+        <button class="ctrl-btn" onclick="resetSimulation()" title="Reset">↺ RESET</button>
+        <button class="ctrl-btn" onclick="toggleSpeed()" id="speed-btn" title="Speed">▶ 1×</button>
+      </div>
+    </header>
+ 
+    <!-- RESOURCE PANEL -->
+    <div id="resource-panel">
+      <div class="res-block">
+        <div class="res-label">ENTROPY</div>
+        <div class="res-value" id="entropy-display">0.00</div>
+        <div class="res-unit">Ψ</div>
+      </div>
+      <div class="res-separator"></div>
+      <div class="res-block">
+        <div class="res-label">PRODUCTION</div>
+        <div class="res-value" id="production-display">0.00</div>
+        <div class="res-unit">Ψ/s</div>
+      </div>
+      <div class="res-separator"></div>
+      <div class="res-block">
+        <div class="res-label">NODES ACTIVE</div>
+        <div class="res-value" id="nodes-display">0</div>
+        <div class="res-unit">/ 7</div>
+      </div>
+      <div class="res-separator"></div>
+      <div class="res-block">
+        <div class="res-label">TIME ELAPSED</div>
+        <div class="res-value" id="time-display">00:00</div>
+        <div class="res-unit">mm:ss</div>
+      </div>
+ 
+      <!-- Entropy bar -->
+      <div class="entropy-bar-wrapper">
+        <div class="entropy-bar-track">
+          <div class="entropy-bar-fill" id="entropy-bar"></div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- MAIN CONTENT -->
+    <main id="main-content">
+ 
+      <!-- GRAPH AREA -->
+      <section id="graph-section">
+        <div class="section-header">
+          <span class="section-tag">DAG VISUALIZATION</span>
+          <span class="section-hint" id="graph-hint">Click a node to inspect</span>
+        </div>
+        <div id="graph-container">
+          <svg id="graph-svg" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                <polygon points="0 0, 10 3.5, 0 7" fill="var(--accent-cyan)" opacity="0.7" />
+              </marker>
+              <marker id="arrowhead-optimal" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                <polygon points="0 0, 10 3.5, 0 7" fill="var(--accent-gold)" />
+              </marker>
+              <filter id="glow-blue">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="glow-gold">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="glow-green">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <radialGradient id="node-locked-grad" cx="50%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#1a1a2e" />
+                <stop offset="100%" stop-color="#0d0d1a" />
+              </radialGradient>
+              <radialGradient id="node-available-grad" cx="50%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#0f2a3d" />
+                <stop offset="100%" stop-color="#061824" />
+              </radialGradient>
+              <radialGradient id="node-unlocked-grad" cx="50%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#0a2a1a" />
+                <stop offset="100%" stop-color="#051410" />
+              </radialGradient>
+              <radialGradient id="node-optimal-grad" cx="50%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#2a1f00" />
+                <stop offset="100%" stop-color="#140f00" />
+              </radialGradient>
+            </defs>
+            <!-- edges rendered here by JS -->
+            <g id="edges-layer"></g>
+            <!-- nodes rendered here by JS -->
+            <g id="nodes-layer"></g>
+          </svg>
+        </div>
+ 
+        <!-- Optimal Mode Overlay -->
+        <div id="optimal-overlay" class="hidden">
+          <div class="opt-badge">⬡ OPTIMAL PATH SIMULATION</div>
+          <div class="opt-info">
+            Minimum time to final node: <span id="opt-time-display" class="opt-highlight">—</span>
+          </div>
+          <button class="opt-run-btn" id="opt-run-btn" onclick="runOptimalSimulation()">▶ RUN SIMULATION</button>
+        </div>
+      </section>
+ 
+      <!-- INFO PANEL -->
+      <aside id="info-panel">
+        <!-- Default state -->
+        <div id="panel-empty">
+          <div class="panel-empty-icon">◈</div>
+          <p class="panel-empty-text">Select a node in the graph to view details and unlock options.</p>
+        </div>
+ 
+        <!-- Node detail state -->
+        <div id="panel-detail" class="hidden">
+          <div class="pd-header">
+            <div class="pd-node-icon" id="pd-icon">◈</div>
+            <div>
+              <div class="pd-node-name" id="pd-name">—</div>
+              <div class="pd-node-state" id="pd-state">LOCKED</div>
+            </div>
+          </div>
+ 
+          <div class="pd-section">
+            <div class="pd-row">
+              <span class="pd-label">COST</span>
+              <span class="pd-value" id="pd-cost">—</span>
+              <span class="pd-unit">Ψ</span>
+            </div>
+            <div class="pd-row">
+              <span class="pd-label">PRODUCTION</span>
+              <span class="pd-value" id="pd-prod">—</span>
+              <span class="pd-unit">Ψ/s</span>
+            </div>
+          </div>
+ 
+          <div class="pd-section">
+            <div class="pd-section-title">DESCRIPTION</div>
+            <p class="pd-description" id="pd-desc">—</p>
+          </div>
+ 
+          <div class="pd-section">
+            <div class="pd-section-title">DEPENDENCIES</div>
+            <div id="pd-deps" class="pd-deps-list"></div>
+          </div>
+ 
+          <div class="pd-section">
+            <div class="pd-section-title">DEPENDENTS</div>
+            <div id="pd-dependents" class="pd-deps-list"></div>
+          </div>
+ 
+          <button class="unlock-btn" id="unlock-btn" onclick="attemptUnlock()">
+            <span class="unlock-btn-icon">⬡</span>
+            <span class="unlock-btn-text">UNLOCK NODE</span>
+            <div class="unlock-btn-shimmer"></div>
+          </button>
+ 
+          <div class="pd-warning hidden" id="pd-warning"></div>
+        </div>
+      </aside>
+    </main>
+ 
+    <!-- LOG PANEL -->
+    <div id="log-panel">
+      <div class="log-header">
+        <span class="log-title">◈ SYSTEM LOG</span>
+        <button class="log-clear" onclick="clearLog()">CLEAR</button>
+      </div>
+      <div id="log-entries"></div>
+    </div>
+ 
+  </div>
+ 
+  <!-- UNLOCK PARTICLE BURST -->
+  <canvas id="particle-canvas"></canvas>
+ 
+  <script src="script.js"></script>
+</body>
+</html>
